@@ -200,7 +200,7 @@ public class Hotel {
             }else {
                 System.out.println("Auditório selecionado: Laranja");
             }
-        } else{
+        }else {
             auditorio = "Colorado";
             System.out.println("Auditório selecionado: Colorado");
         }
@@ -234,14 +234,14 @@ public class Hotel {
         System.out.print("Nome da empresa: ");
         String empresa = input.nextLine();
 
-        System.out.println("Auditório reservado para " + empresa + ": " + dia + " às " + hora_inicio + "hs");
+        System.out.println("Auditório reservado para " +empresa+ ": "+dia+" às "+hora_inicio+"hs");
 
         int garcons_base = (int) Math.ceil((double) convidados / 12);
         int garcons_extra = duracao / 2;
         int total_garcons = garcons_base + garcons_extra;
         double custo_garcons = total_garcons * duracao * 10.50;
 
-        System.out.println("\nGarçons necessários: " + total_garcons);
+        System.out.println("\nGarçons necessários: "+total_garcons);
         System.out.printf("Custo com garçons: R$ %.2f%n", custo_garcons);
 
         double cafe_litros = convidados * 0.2;
@@ -261,8 +261,15 @@ public class Hotel {
 
         double total_evento = custo_garcons + custo_buffet;
 
-        System.out.printf("%nTotal do evento: R$ %.2f%n", total_evento);
-        System.out.print("Confirmar reserva? (S/N): ");
+        System.out.println("\nRelatório do evento:");
+        System.out.println("Auditório: " + auditorio + " | Empresa: " + empresa);
+        System.out.println("Dia: " + dia + " | Início: " + hora_inicio + "hs | Término: " + (hora_inicio + duracao) + "hs");
+        System.out.println("Convidados: " + convidados + " | Garçons: " + total_garcons + " | Duração: " + duracao + "h");
+        System.out.printf("Custo garçons: R$ %.2f%n", custo_garcons);
+        System.out.printf("Custo buffet: R$ %.2f%n", custo_buffet);
+        System.out.printf("Total do evento: R$ %.2f%n", total_evento);
+
+        System.out.print("\nConfirmar reserva? (S/N): ");
         String confirma = input.nextLine().toUpperCase();
 
         if (confirma.equals("S")){
@@ -276,15 +283,121 @@ public class Hotel {
         menu();
     }
 
+
     public static void ar_condicionado(){
         System.out.println("\n=== Ar-Condicionado ===");
+
+        ArrayList<String> nomes = new ArrayList<>();
+        ArrayList<Double> totais = new ArrayList<>();
+
+        String continuar = "S";
+
+        while (continuar.equals("S")){
+            System.out.print("Empresa: ");
+            String empresa = input.nextLine();
+
+            System.out.print("Valor por aparelho: ");
+            double valor_aparelho = input.nextDouble();
+
+            System.out.print("Quantidade de aparelhos: ");
+            int quantidade = input.nextInt();
+
+            System.out.print("Desconto (%): ");
+            double desconto_pct = input.nextDouble();
+
+            System.out.print("Mínimo para desconto: ");
+            int minimo = input.nextInt();
+
+            System.out.print("Deslocamento: ");
+            double deslocamento = input.nextDouble();
+            input.nextLine();
+
+            double bruto = valor_aparelho * quantidade;
+            double desconto = 0;
+
+            if (quantidade >= minimo){
+                desconto = bruto * (desconto_pct / 100);
+            }
+
+            double total = bruto - desconto + deslocamento;
+
+            System.out.printf("O serviço de " + empresa + " custará R$ %.2f%n", total);
+
+            nomes.add(empresa);
+            totais.add(total);
+
+            System.out.print("\nDeseja informar novos dados, "+usuario+"? (S/N): ");
+            continuar = input.nextLine().toUpperCase();
+        }
+
+        double menor = totais.get(0);
+        double maior = totais.get(0);
+        String nome_menor = nomes.get(0);
+        String nome_maior = nomes.get(0);
+
+        for (int i = 1; i < totais.size(); i++){
+            if (totais.get(i) < menor){
+                menor = totais.get(i);
+                nome_menor = nomes.get(i);
+            }
+            if (totais.get(i) > maior){
+                maior = totais.get(i);
+                nome_maior = nomes.get(i);
+            }
+        }
+
+        double diferenca_pct = ((maior - menor) / maior) * 100;
+
+        System.out.printf("%nMelhor orçamento: " + nome_menor + " - R$ %.2f%n", menor);
+        System.out.printf("Pior orçamento: " + nome_maior + " - R$ %.2f%n", maior);
+        System.out.printf("Diferença entre propostas: %.1f%%%n", diferenca_pct);
+
         menu();
     }
 
+
     public static void abastecimento() {
         System.out.println("\n=== Abastecimento ===");
+
+        System.out.print("Wayne Oil -> Álcool: ");
+        double wayne_alcool = input.nextDouble();
+        System.out.print("Wayne Oil -> Gasolina: ");
+        double wayne_gasolina = input.nextDouble();
+
+        System.out.print("Stark Petrol -> Álcool: ");
+        double stark_alcool = input.nextDouble();
+        System.out.print("Stark Petrol -> Gasolina: ");
+        double stark_gasolina = input.nextDouble();
+        input.nextLine();
+
+        String wayne_combustivel = melhor_combustivel(wayne_alcool, wayne_gasolina);
+        String stark_combustivel = melhor_combustivel(stark_alcool, stark_gasolina);
+
+        double wayne_total = wayne_combustivel.equals("Álcool") ? wayne_alcool * 42 : wayne_gasolina * 42;
+        double stark_total = stark_combustivel.equals("Álcool") ? stark_alcool * 42 : stark_gasolina * 42;
+
+        System.out.println();
+        System.out.printf("Wayne Oil: melhor opção = " + wayne_combustivel + " | Total (42L) = R$ %.2f%n", wayne_total);
+        System.out.printf("Stark Petrol: melhor opção = " + stark_combustivel + " | Total (42L) = R$ %.2f%n", stark_total);
+        System.out.println();
+
+        if (wayne_total <= stark_total){
+            System.out.println(usuario + ", é mais barato abastecer com " + wayne_combustivel.toLowerCase() + " no posto Wayne Oil.");
+        }else {
+            System.out.println(usuario + ", é mais barato abastecer com " + stark_combustivel.toLowerCase() + " no posto Stark Petrol.");
+        }
+
         menu();
     }
+
+    public static String melhor_combustivel(double alcool, double gasolina){
+        if (alcool <= gasolina * 0.70){
+            return "Álcool";
+        }else {
+            return "Gasolina";
+        }
+    }
+
 
     public static void relatorios() {
         System.out.println("\n=== Relatórios Operacionais ===");
